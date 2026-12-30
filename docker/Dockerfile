@@ -1,0 +1,43 @@
+# ==========================================
+# STAGE 1: BUILD
+# ==========================================
+
+FROM eclipse-temurin:21-jdk AS builder
+
+WORKDIR /app
+
+# Copy JPetStore source code
+COPY app/jpetstore/ .
+
+# Build application using Maven Wrapper
+RUN bash ./mvnw --batch-mode clean package
+
+
+# ==========================================
+# STAGE 2: RUNTIME
+# ==========================================
+
+FROM tomcat:9.0-jre21-temurin
+
+# Create a non-root user
+RUN groupadd --system tomcat && \
+    useradd --system --gid tomcat --home-dir /usr/local/tomcat tomcat
+
+# Remove default applications
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+# Copy WAR from build stage
+COPY --from=builder /app/target/jpetstore.war \
+    /usr/local/tomcat/webapps/jpetstore.war
+
+# Set permissions
+RUN chown -R tomcat:tomcat /usr/local/tomcat
+
+# Run as non-root user
+USER tomcat
+
+# Expose application port
+EXPOSE 8080
+
+# Start Tomcat
+CMD ["catalina.sh", "run"]
