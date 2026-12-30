@@ -10,7 +10,7 @@ WORKDIR /app
 COPY app/jpetstore/ .
 
 # Build application using Maven Wrapper
-RUN bash ./mvnw --batch-mode clean package Dlicense.skip=true -DskipTests
+RUN bash ./mvnw --batch-mode clean package -Dlicense.skip=true -DskipTests
 
 
 # ==========================================
