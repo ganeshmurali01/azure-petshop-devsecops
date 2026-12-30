@@ -19,6 +19,11 @@ RUN bash ./mvnw --batch-mode clean package -Dlicense.skip=true -DskipTests
 
 FROM tomcat:9.0-jre21-temurin
 
+# Patch OS packages and remove the unused pebble binary
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    rm -rf /var/lib/apt/lists/* /usr/bin/pebble
+
 # Create a non-root user
 RUN groupadd --system tomcat && \
     useradd --system --gid tomcat --home-dir /usr/local/tomcat tomcat
