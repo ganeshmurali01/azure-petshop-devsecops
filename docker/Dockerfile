@@ -25,8 +25,9 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/* /usr/bin/pebble
 
 # Create a non-root user
-RUN groupadd --system tomcat && \
-    useradd --system --gid tomcat --home-dir /usr/local/tomcat tomcat
+RUN groupadd --system --gid 10001 tomcat && \
+    useradd --system --no-log-init --uid 10001 --gid tomcat \
+    --home-dir /usr/local/tomcat tomcat
 
 # Remove default applications
 RUN rm -rf /usr/local/tomcat/webapps/*
@@ -39,7 +40,7 @@ COPY --from=builder /app/target/jpetstore.war \
 RUN chown -R tomcat:tomcat /usr/local/tomcat
 
 # Run as non-root user
-USER tomcat
+USER 10001:10001
 
 # Expose application port
 EXPOSE 8080
